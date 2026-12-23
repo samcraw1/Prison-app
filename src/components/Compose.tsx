@@ -96,7 +96,7 @@ export function Compose({ contactId, allowPhoto = false, large = false }: { cont
           </>
         )}
       </div>
-      <p className="text-xs text-slate-500">All messages are reviewed by facility staff.</p>
+      <p className="text-xs text-slate-500">Facility staff monitor messages and may review them before or after delivery.</p>
     </div>
   );
 }

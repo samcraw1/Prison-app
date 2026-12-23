@@ -147,7 +147,7 @@ export default function Home() {
         )}
 
         <Text style={[type.footnote, { color: colors.faint, textAlign: "center", paddingHorizontal: space(4) }]}>
-          Messages and visits are reviewed and may be monitored by facility staff.
+          Facility staff monitor messages and may review them before or after delivery. Visits may be monitored too.
         </Text>
       </ScrollView>
     </SafeAreaView>

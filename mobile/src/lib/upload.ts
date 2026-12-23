@@ -10,7 +10,15 @@ export async function pickPhoto(source: "library" | "camera"): Promise<PickedPho
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) return { error: "Camera access is off. You can turn it on in Settings." };
   }
-  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.8, exif: false };
+  const opts: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ["images"],
+    // Keeps detailed 24 MP iPhone photos (about 3 MB) under MAX_PHOTO_BYTES; at 0.8 they are close to 7 MB.
+    quality: 0.5,
+    exif: false,
+    // iPhones store photos as HEIC, which storage and most browsers reject. The picker's iOS default returns that
+    // original file, so ask iOS for a compatible format (JPEG) instead.
+    preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+  };
   const result = source === "camera" ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (result.canceled || !result.assets?.[0]) return null;
   const a = result.assets[0];
