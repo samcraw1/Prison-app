@@ -38,16 +38,17 @@ function RootStack() {
   return (
     <Stack screenOptions={{ headerTintColor: colors.primary, headerTitleStyle: { color: colors.text }, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        <Stack.Screen name="sign-in" options={{ title: "Sign in", headerShown: false }} />
         <Stack.Screen name="sign-up" options={{ title: "Create account" }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        {/* iOS labels the back button with this title, even though the header itself is hidden. */}
+        <Stack.Screen name="(tabs)" options={{ title: "Home", headerShown: false }} />
         <Stack.Screen name="thread/[contactId]" options={{ title: "Messages" }} />
         <Stack.Screen name="connect" options={{ title: "Connect with someone", presentation: "modal" }} />
         <Stack.Screen name="request-visit" options={{ title: "Request a visit", presentation: "modal" }} />
-        <Stack.Screen name="wallet" options={{ title: "Balance" }} />
-        <Stack.Screen name="help" options={{ title: "Help" }} />
+        <Stack.Screen name="wallet" options={{ title: "Balance", headerBackTitle: "Back" }} />
+        <Stack.Screen name="help" options={{ title: "Help", headerBackTitle: "Back" }} />
         <Stack.Screen name="visit/[id]" options={{ headerShown: false, presentation: "fullScreenModal", gestureEnabled: false }} />
       </Stack.Protected>
     </Stack>

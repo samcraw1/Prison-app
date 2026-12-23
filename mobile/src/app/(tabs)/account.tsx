@@ -198,7 +198,7 @@ export default function Account() {
       )}
 
       <Section title="About">
-        <Row title="Monitoring" subtitle="Messages are reviewed by facility staff before delivery. Video visits may be watched by staff and can be ended by them." left={<Icon name="shield-checkmark-outline" />} />
+        <Row title="Monitoring" subtitle="Facility staff monitor messages and may review them before or after delivery. Video visits may be watched by staff and can be ended by them." left={<Icon name="shield-checkmark-outline" />} />
         <Row divider title="Visit time limits" subtitle="Each video visit ends automatically at its scheduled end time." left={<Icon name="time-outline" />} />
         <Row divider title="Version" left={<Icon name="information-circle-outline" />}
           right={<Text style={[type.subhead, { color: colors.faint }]}>{Constants.expoConfig?.version}{APP_ENV && APP_ENV !== "production" ? ` (${APP_ENV})` : ""}</Text>} />

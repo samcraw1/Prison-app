@@ -123,7 +123,7 @@ export default function Thread() {
           keyExtractor={(m) => m.id}
           contentContainerStyle={{ padding: space(4), gap: space(3), flexGrow: items.length ? undefined : 1 }}
           keyboardDismissMode="interactive"
-          ListEmptyComponent={<View style={{ transform: [{ scaleY: -1 }], flex: 1 }}><Empty title="No messages yet" body="Say hello. Messages are reviewed by facility staff." /></View>}
+          ListEmptyComponent={<View style={{ transform: [{ scaleY: -1 }], flex: 1 }}><Empty title="No messages yet" body="Say hello. Facility staff monitor messages and may review them before or after delivery." /></View>}
           renderItem={({ item }) => {
             const isPending = "pending" in item;
             const mine = isPending || item.sender === "family";
@@ -193,7 +193,7 @@ export default function Thread() {
           </Pressable>
         </View>
         <Text style={{ fontSize: 12, color: colors.faint, textAlign: "center" }}>
-          All messages are reviewed by facility staff.
+          Facility staff monitor messages and may review them before or after delivery.
           {PAYMENTS_ENABLED && prices.data?.message_fee_cents ? ` Each message costs ${formatCents(prices.data.message_fee_cents)}${prices.data.free_messages_left > 0 ? ` (${prices.data.free_messages_left} free left this week)` : ""}.` : ""}
         </Text>
       </View>

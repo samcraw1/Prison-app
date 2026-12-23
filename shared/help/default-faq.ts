@@ -20,7 +20,7 @@ export const DEFAULT_FAQ: FaqEntry[] = [
   },
   {
     q: "Who can read my messages?",
-    a: "The person you're writing to and the facility's staff. All messages are monitored and reviewed by the facility. Notifications on your phone never include the message text.",
+    a: "The person you're writing to and the facility's staff. Facility staff monitor messages and may review them before or after delivery. Notifications on your phone never include the message text.",
   },
   {
     q: "How do video visits work?",

@@ -103,7 +103,8 @@ npx eas-cli@latest build --profile production --platform android && npx eas-cli@
 
 - **Demo account for reviewers:** a family account on the production facility with one approved connection and
   a scheduled visit slot staffed during review hours; explain in review notes that SecureVisit connects families with
-  people in a correctional facility, that all messages are reviewed by staff, and that visits are monitored.
+  people in a correctional facility, that staff monitor messages and may review them before or after
+  delivery, and that visits are monitored.
 - **Apple privacy labels / Google data safety:** collected: name, email, phone, photos (ID and message attachments),
   messages, audio/video during visits (not recorded), device push token. Linked to identity; not used for tracking;
   not sold. Data is shared with the facility (the customer) for review and monitoring.
