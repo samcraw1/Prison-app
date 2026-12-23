@@ -44,6 +44,11 @@
     "@types/ungap__structured-clone": "^1.2.0",
     "typescript": "~5.9.2"
   },
+  "overrides": {
+    "@ai-sdk/react": {
+      "react": "$react"
+    }
+  },
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
