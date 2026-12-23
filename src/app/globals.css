@@ -1,26 +1,12 @@
 @import "tailwindcss";
 
+/* The UI is designed for light mode only. This keeps browser-drawn controls (inputs, scrollbars) light too. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* Page background and text color are set with Tailwind classes on <body> in layout.tsx. Setting them here
+   would override those classes, because unlayered CSS beats Tailwind's layered utilities. */
 body {
-  background: var(--background);
-  color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }

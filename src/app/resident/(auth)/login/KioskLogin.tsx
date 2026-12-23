@@ -54,7 +54,7 @@ export function KioskLogin() {
       />
       <p className="mb-1 text-xl font-medium">PIN</p>
       <div className="mb-4 flex h-14 items-center justify-center gap-3 rounded-xl border-2 border-slate-300 bg-white" aria-label={`${pin.length} digits entered`}>
-        {pin.length === 0 ? <span className="text-slate-400">Enter your PIN</span> : [...pin].map((_, i) => <span key={i} className="h-4 w-4 rounded-full bg-slate-800" />)}
+        {pin.length === 0 ? <span className="text-slate-600">Enter your PIN</span> : [...pin].map((_, i) => <span key={i} className="h-4 w-4 rounded-full bg-slate-800" />)}
       </div>
       <div className="grid grid-cols-3 gap-3">
         {KEYS.map((k) => (

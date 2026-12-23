@@ -75,7 +75,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                 <td className="whitespace-nowrap px-4 py-2"><LocalTime iso={r.created_at} /></td>
                 <td className="px-4 py-2">{r.actor_id ? names.get(r.actor_id) ?? "Unknown" : "System"} {r.actor_role && <Badge>{r.actor_role}</Badge>}</td>
                 <td className="px-4 py-2 font-mono text-xs">{r.action}</td>
-                <td className="px-4 py-2 text-slate-600">{r.entity}{r.entity_id ? <span className="block font-mono text-xs text-slate-400">{r.entity_id.slice(0, 8)}</span> : null}</td>
+                <td className="px-4 py-2 text-slate-600">{r.entity}{r.entity_id ? <span className="block font-mono text-xs text-slate-500">{r.entity_id.slice(0, 8)}</span> : null}</td>
                 <td className="max-w-xs break-words px-4 py-2 font-mono text-xs text-slate-600">{Object.keys(r.detail ?? {}).length ? JSON.stringify(r.detail) : "—"}</td>
               </tr>
             ))}
