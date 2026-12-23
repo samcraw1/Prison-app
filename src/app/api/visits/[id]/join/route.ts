@@ -66,6 +66,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         .eq("id", visit.id)
         .eq("status", "approved");
     }
+
+    // Staff may have ended the visit, or cut off the resident or connection, while the room and token were being made.
+    // Check again before handing out the token, and don't leave a room behind for a visit that is over.
+    const { data: current } = await admin
+      .from("visits")
+      .select("status, contacts!inner(status, residents!inner(comms_suspended))")
+      .eq("id", visit.id)
+      .single<{ status: string; contacts: { status: string; residents: { comms_suspended: boolean } } }>();
+    if (!current) throw new Error("could not re-check the visit");
+    if (current.status !== "live") {
+      await provider.deleteRoom(roomName);
+      return NextResponse.json({ error: "This visit has ended." }, { status: 409 });
+    }
+    if (!isStaff && (current.contacts.status !== "active" || current.contacts.residents.comms_suspended)) {
+      return NextResponse.json({ error: "Visits are currently unavailable." }, { status: 403 });
+    }
     if (isStaff) {
       await admin.rpc("log_action", {
         p_facility: visit.facility_id, p_action: "visit.watch", p_entity: "visit", p_entity_id: visit.id, p_detail: {}, p_actor: me.id,

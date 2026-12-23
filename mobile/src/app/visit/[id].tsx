@@ -32,6 +32,10 @@ export default function VisitCall() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const qc = useQueryClient();
   const call = useRef<DailyCall | null>(null);
+  // Read by the async join below: buttons tapped while connecting must still count once the call starts.
+  const left = useRef(false);
+  const wantMic = useRef(true);
+  const wantCam = useRef(true);
   const [phase, setPhase] = useState<Phase>("joining");
   const [error, setError] = useState<string>();
   const [endedNote, setEndedNote] = useState<string>();
@@ -44,6 +48,7 @@ export default function VisitCall() {
 
   useEffect(() => {
     let cancelled = false;
+    left.current = false;
     const co = Daily.createCallObject({ subscribeToTracksAutomatically: true });
     call.current = co;
 
@@ -75,12 +80,20 @@ export default function VisitCall() {
     (async () => {
       try {
         const j = await apiPost<JoinInfo>(`/api/visits/${id}/join`);
-        if (cancelled) return;
+        // Daily allows join() after leave(), so without this check the camera and mic would come on after leaving.
+        if (cancelled || left.current) return;
         setInfo(j);
-        await co.join({ url: j.url, token: j.token });
-        if (!cancelled) refresh();
+        const mic = wantMic.current;
+        const cam = wantCam.current;
+        await co.join({ url: j.url, token: j.token, startAudioOff: !mic, startVideoOff: !cam });
+        if (cancelled) return;
+        if (left.current) return void (await co.leave());
+        // Daily drops these calls until it has loaded, so apply anything tapped since join() started.
+        if (wantMic.current !== mic) co.setLocalAudio(wantMic.current);
+        if (wantCam.current !== cam) co.setLocalVideo(wantCam.current);
+        refresh();
       } catch (e) {
-        if (!cancelled) setError(e instanceof ApiError ? e.message : "Could not start the video call.");
+        if (!cancelled && !left.current) setError(e instanceof ApiError ? e.message : "Could not start the video call.");
       }
     })();
 
@@ -107,8 +120,9 @@ export default function VisitCall() {
   }, [info]);
 
   const close = () => router.back();
-  const toggleMic = () => { call.current?.setLocalAudio(!micOn); setMicOn(!micOn); };
-  const toggleCam = () => { call.current?.setLocalVideo(!camOn); setCamOn(!camOn); };
+  const leave = () => { left.current = true; call.current?.leave().catch(() => {}); };
+  const toggleMic = () => { wantMic.current = !micOn; call.current?.setLocalAudio(!micOn); setMicOn(!micOn); };
+  const toggleCam = () => { wantCam.current = !camOn; call.current?.setLocalVideo(!camOn); setCamOn(!camOn); };
   const flip = () => { call.current?.cycleCamera().catch(() => {}); };
 
   if (error && phase !== "connected" && phase !== "waiting") {
@@ -168,7 +182,7 @@ export default function VisitCall() {
           <CtrlButton icon={micOn ? "mic" : "mic-off"} label={micOn ? "Mute microphone" : "Unmute microphone"} onPress={toggleMic} active={!micOn} />
           <CtrlButton icon={camOn ? "videocam" : "videocam-off"} label={camOn ? "Turn camera off" : "Turn camera on"} onPress={toggleCam} active={!camOn} />
           <CtrlButton icon="camera-reverse" label="Switch camera" onPress={flip} />
-          <CtrlButton icon="call" label="Leave visit" onPress={() => call.current?.leave()} danger />
+          <CtrlButton icon="call" label="Leave visit" onPress={leave} danger />
         </View>
       </SafeAreaView>
     </View>
