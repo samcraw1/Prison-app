@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/auth";
-import { VideoRoom } from "@/components/VideoRoom";
+import { CallRoom } from "@/components/CallRoom";
 
 export default async function FamilyVisitRoom({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -7,7 +7,7 @@ export default async function FamilyVisitRoom({ params }: { params: Promise<{ id
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Video visit</h1>
-      <VideoRoom visitId={id} backHref="/family/visits" />
+      <CallRoom visitId={id} backHref="/family/visits" />
     </div>
   );
 }
