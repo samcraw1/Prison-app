@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type JoinInfo = { url: string; token: string; endsAt: string; observer: boolean };
+type JoinInfo = { url: string; token: string; endsAt: string };
 
-export function VideoRoom({ visitId, backHref, large = false }: { visitId: string; backHref: string; large?: boolean }) {
+// Staff watching a visit. This is Daily's ready-made screen; families and residents use CallRoom.
+export function VideoRoom({ visitId, backHref }: { visitId: string; backHref: string }) {
   const router = useRouter();
   const container = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string>();
@@ -53,8 +54,8 @@ export function VideoRoom({ visitId, backHref, large = false }: { visitId: strin
   if (error) {
     return (
       <div className="space-y-4">
-        <p role="alert" className={`rounded-xl bg-red-50 px-4 py-3 text-red-800 ${large ? "text-2xl" : ""}`}>{error}</p>
-        <a href={backHref} className={`inline-block rounded-xl border border-slate-300 bg-white px-5 py-3 ${large ? "text-2xl" : ""}`}>Go back</a>
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">{error}</p>
+        <a href={backHref} className="inline-block rounded-xl border border-slate-300 bg-white px-5 py-3">Go back</a>
       </div>
     );
   }
@@ -62,12 +63,11 @@ export function VideoRoom({ visitId, backHref, large = false }: { visitId: strin
   const mm = remaining === undefined ? "" : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
   return (
     <div className="space-y-3">
-      <div className={`flex items-center justify-between ${large ? "text-2xl" : "text-sm"} text-slate-600`}>
-        <span>{info?.observer ? "Watching (staff view, silent)" : joined ? "Connected" : "Connecting…"}</span>
+      <div className="flex items-center justify-between text-sm text-slate-600">
+        <span>{joined ? "Watching (staff view, silent)" : "Connecting…"}</span>
         {mm && <span>Time left: <strong>{mm}</strong></span>}
       </div>
       <div ref={container} className="h-[60vh] min-h-80 w-full overflow-hidden rounded-xl bg-slate-900" />
-      {!info?.observer && <p className={`text-slate-500 ${large ? "text-lg" : "text-xs"}`}>This visit may be monitored by facility staff.</p>}
     </div>
   );
 }
