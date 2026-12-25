@@ -40,7 +40,9 @@ describe("video visit join / watch / end", () => {
     expect(joined.status).toBe(200);
     expect(joined.body).toMatchObject({ observer: false });
     expect(joined.body.url).toContain(`visit-${visit.id}`);
-    expect(calls.some((c) => c.path === "/rooms")).toBe(true);
+    // Daily counts hidden staff toward the limit, so watchers must not be able to fill the room.
+    const room = calls.find((c) => c.path === "/rooms")!.body as { properties: Record<string, unknown> };
+    expect(room.properties.max_participants).toBeGreaterThanOrEqual(10);
     const familyToken = calls.filter((c) => c.path === "/meeting-tokens").at(-1)!.body as { properties: Record<string, unknown> };
     expect(familyToken.properties.permissions).toBeUndefined();
     expect(familyToken.properties.is_owner).toBe(false);
