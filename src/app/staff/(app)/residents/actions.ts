@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { staffContext, randomPin, type ActionState } from "@/lib/staff-context";
+import { endLiveVisitsFor } from "@/lib/video/end-visit";
 
 const intakeSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
@@ -85,7 +86,8 @@ export async function setSuspended(formData: FormData) {
   const id = z.string().uuid().parse(formData.get("residentId"));
   const suspend = formData.get("suspend") === "true";
   const { supabase } = await staffContext();
-  await supabase.from("residents").update({ comms_suspended: suspend }).eq("id", id); // audited by trigger
+  const { error } = await supabase.from("residents").update({ comms_suspended: suspend }).eq("id", id); // audited by trigger
+  if (suspend && !error) await endLiveVisitsFor(supabase, { residentId: id });
   revalidatePath("/staff", "layout");
 }
 
@@ -93,6 +95,7 @@ export async function setContactStatus(formData: FormData) {
   const id = z.string().uuid().parse(formData.get("contactId"));
   const status = z.enum(["active", "blocked"]).parse(formData.get("status"));
   const { supabase } = await staffContext();
-  await supabase.rpc("set_contact_status", { p_contact: id, p_status: status });
+  const { error } = await supabase.rpc("set_contact_status", { p_contact: id, p_status: status });
+  if (status === "blocked" && !error) await endLiveVisitsFor(supabase, { contactId: id });
   revalidatePath("/staff", "layout");
 }

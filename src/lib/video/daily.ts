@@ -24,7 +24,9 @@ export function createDailyProvider(apiKey: string, baseUrl = "https://api.daily
           properties: {
             exp: unix(expiresAt),
             eject_at_room_exp: true,
-            max_participants: 4,
+            // Hidden staff count toward this limit, so keep it well above the two callers: otherwise a few people
+            // watching would lock a caller out. Only someone we issued a token to can join.
+            max_participants: 20,
             enable_chat: false,
             enable_screenshare: false,
             enable_knocking: false,

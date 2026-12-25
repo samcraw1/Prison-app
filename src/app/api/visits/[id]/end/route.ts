@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getRequestAuth } from "@/lib/supabase/request";
-import { getVideoProvider } from "@/lib/video/daily";
+import { endLiveVisit } from "@/lib/video/end-visit";
 
 // Staff-only: kick everyone out of the room, then record who ended it.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -17,16 +17,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!visit) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (visit.status !== "live") return NextResponse.json({ error: "This visit is not live." }, { status: 409 });
 
-  const provider = getVideoProvider();
-  if (provider && visit.daily_room) {
-    try {
-      await provider.deleteRoom(visit.daily_room);
-    } catch (e) {
-      console.error("could not delete room", e);
-      return NextResponse.json({ error: "Could not end the call. Try again." }, { status: 502 });
-    }
+  const result = await endLiveVisit(supabase, visit);
+  if (result === "call_failed") return NextResponse.json({ error: "Could not end the call. Try again." }, { status: 502 });
+  if (result === "record_failed") return NextResponse.json({ error: "Could not record the end of the visit." }, { status: 500 });
+  if (result === "cleanup_failed") {
+    return NextResponse.json({ error: "The visit was ended, but we could not confirm everyone was disconnected." }, { status: 502 });
   }
-  const { error } = await supabase.rpc("end_visit", { p_visit: visit.id });
-  if (error) return NextResponse.json({ error: "Could not record the end of the visit." }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
